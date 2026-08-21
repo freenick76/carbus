@@ -19,8 +19,7 @@ object fmmoduli_query: Tfmmoduli_query
     Height = 233
     Align = alTop
     TabOrder = 0
-    ExplicitLeft = 8
-    ExplicitTop = -5
+    ExplicitWidth = 622
     object Label1: TLabel
       Left = 16
       Top = 5
@@ -107,10 +106,8 @@ object fmmoduli_query: Tfmmoduli_query
     Align = alClient
     Caption = 'pan'
     TabOrder = 1
-    ExplicitLeft = 72
-    ExplicitTop = 136
-    ExplicitWidth = 185
-    ExplicitHeight = 41
+    ExplicitWidth = 622
+    ExplicitHeight = 135
     object Memo1: TMemo
       Left = 1
       Top = 1
@@ -120,8 +117,8 @@ object fmmoduli_query: Tfmmoduli_query
       Lines.Strings = (
         'Memo1')
       TabOrder = 0
-      ExplicitLeft = 2
-      ExplicitTop = -4
+      ExplicitWidth = 620
+      ExplicitHeight = 133
     end
   end
   object Panel2: TPanel
@@ -131,6 +128,8 @@ object fmmoduli_query: Tfmmoduli_query
     Height = 65
     Align = alBottom
     TabOrder = 2
+    ExplicitTop = 368
+    ExplicitWidth = 622
     object Button1: TButton
       Left = 232
       Top = 24

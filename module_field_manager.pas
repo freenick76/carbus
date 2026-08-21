@@ -46,9 +46,18 @@ type
     procedure BuildGridColumns(AGrid: TMyDBGrid);
     procedure SyncFromQuery(AQuery: TMyQuery);
     procedure AddCheckField(AQuery: TMyQuery);
-    procedure SaveCaptionByField(
-  const AFieldName, ALang, ACaption: string);
+    procedure SaveCaptionByField(const AFieldName, ALang, ACaption: string);
+    procedure AddField(
+             const AFieldName: string;
+              AFieldType: TFieldType;
+             AFieldKind: TFieldKind;
+             AShowInGrid: Boolean);
 
+   procedure AddCalculatedField(
+          const AFieldName: string;
+          AFieldType: TFieldType;
+         AShowInGrid: Boolean);
+   function get_fieldkind(fieldkind:string):TFieldType;
   end;
 
 implementation
@@ -74,6 +83,55 @@ destructor TModuleFieldManager.Destroy;
 begin
   FFields.Free;
   inherited;
+end;
+
+procedure TModuleFieldManager.AddCalculatedField(
+  const AFieldName: string;
+  AFieldType: TFieldType;
+  AShowInGrid: Boolean);
+begin
+  AddField(
+    AFieldName,
+    AFieldType,
+    fkCalculated,
+    AShowInGrid
+  );
+end;
+
+procedure TModuleFieldManager.AddField(
+  const AFieldName: string;
+  AFieldType: TFieldType;
+  AFieldKind: TFieldKind;
+  AShowInGrid: Boolean);
+var
+  Q: TMyQuery;
+begin
+  Q := TMyQuery.Create(nil);
+  try
+    Q.Connection := FConnection;
+
+    Q.SQL.Text :=
+      'insert into module_fields ' +
+      '(module_id, field_name, field_type, field_kind, show_in_grid, active) ' +
+      'values (:module_id, :field_name, :field_type, :field_kind, :show_in_grid, 1) ' +
+      'on duplicate key update ' +
+      'field_type=values(field_type), ' +
+      'field_kind=values(field_kind), ' +
+      'show_in_grid=values(show_in_grid), ' +
+      'active=1';
+
+    Q.ParamByName('module_id').AsInteger := FModuleID;
+    Q.ParamByName('field_name').AsString := AFieldName;
+    Q.ParamByName('field_type').AsInteger := Ord(AFieldType);
+    Q.ParamByName('field_kind').AsInteger := Ord(AFieldKind);
+    Q.ParamByName('show_in_grid').AsInteger := Ord(AShowInGrid);
+
+    Q.ExecSQL;
+  finally
+    Q.Free;
+  end;
+
+  Load;
 end;
 
 
@@ -154,6 +212,15 @@ begin
   F.DataSet := AQuery;
 end;
 
+function TModuleFieldManager.get_fieldkind(fieldkind:string):TFieldType;
+var i:integer;
+begin
+ if fieldkind='ftString' then result:=ftString;
+ if fieldkind='ftInteger' then result:=FtInteger;
+ if fieldkind='ftFloat' then result:=FtFloat;
+ if fieldkind='ftDate' then result:=ftDate;
+end;
+
 procedure TModuleFieldManager.CreateQueryField(
   AQuery: TMyQuery;
   const AInfo: TRModuleField);
@@ -161,70 +228,86 @@ var
   F: TField;
 begin
   F := nil;
-
   case AInfo.field_type of
 
-    ftString:
-      begin
-        F := TStringField.Create(AQuery);
-        TStringField(F).Size := 255;
-      end;
+  ftString:
+    begin
+      F := TStringField.Create(AQuery);
+      TStringField(F).Size := 255;
+    end;
 
-    ftWideString:
-      begin
-        F := TWideStringField.Create(AQuery);
-        TWideStringField(F).Size := 255;
-      end;
+  ftWideString:
+    begin
+      F := TWideStringField.Create(AQuery);
+      TWideStringField(F).Size := 255;
+    end;
 
-    ftSmallint:
-      F := TSmallintField.Create(AQuery);
+  ftByte:
+    F := TByteField.Create(AQuery);
 
-    ftInteger:
-      F := TIntegerField.Create(AQuery);
+  ftShortint:
+    F := TShortintField.Create(AQuery);
 
-    ftWord:
-      F := TWordField.Create(AQuery);
+  ftSmallint:
+    F := TSmallintField.Create(AQuery);
 
-    ftLargeint:
-      F := TLargeintField.Create(AQuery);
+  ftWord:
+    F := TWordField.Create(AQuery);
 
-    ftAutoInc:
-      F := TAutoIncField.Create(AQuery);
+  ftInteger:
+    F := TIntegerField.Create(AQuery);
 
-    ftFloat:
-      F := TFloatField.Create(AQuery);
+  ftLongWord:
+    F := TLongWordField.Create(AQuery);
 
-    ftCurrency:
-      F := TCurrencyField.Create(AQuery);
+  ftLargeint:
+    F := TLargeintField.Create(AQuery);
 
-    ftBCD:
-      F := TBCDField.Create(AQuery);
+  ftAutoInc:
+    F := TAutoIncField.Create(AQuery);
 
-    ftFMTBcd:
-      F := TFMTBCDField.Create(AQuery);
+  ftSingle:
+    F := TSingleField.Create(AQuery);
 
-    ftBoolean:
-      F := TBooleanField.Create(AQuery);
+  ftFloat:
+    F := TFloatField.Create(AQuery);
 
-    ftDate:
-      F := TDateField.Create(AQuery);
+  ftExtended:
+    F := TExtendedField.Create(AQuery);
 
-    ftTime:
-      F := TTimeField.Create(AQuery);
+  ftCurrency:
+    F := TCurrencyField.Create(AQuery);
 
-    ftDateTime:
-      F := TDateTimeField.Create(AQuery);
+  ftBCD:
+    F := TBCDField.Create(AQuery);
 
-    ftMemo:
-      F := TMemoField.Create(AQuery);
+  ftFMTBcd:
+    F := TFMTBCDField.Create(AQuery);
 
-    ftWideMemo:
-      F := TWideMemoField.Create(AQuery);
+  ftBoolean:
+    F := TBooleanField.Create(AQuery);
 
-    ftBlob:
-      F := TBlobField.Create(AQuery);
+  ftDate:
+    F := TDateField.Create(AQuery);
 
-  end;
+  ftTime:
+    F := TTimeField.Create(AQuery);
+
+  ftDateTime:
+    F := TDateTimeField.Create(AQuery);
+
+  ftMemo:
+    F := TMemoField.Create(AQuery);
+
+  ftWideMemo:
+    F := TWideMemoField.Create(AQuery);
+
+  ftBlob:
+    F := TBlobField.Create(AQuery);
+
+else
+  Exit;
+end;
 
   if F = nil then
     Exit;

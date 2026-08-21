@@ -17,6 +17,10 @@ type
     PopupMenu2: TPopupMenu;
     title_name: TAction;
     in_grid: TAction;
+    N10: TMenuItem;
+    N11: TMenuItem;
+    Calc_field: TAction;
+    Calcfield1: TMenuItem;
     procedure insert_actExecute(Sender: TObject);
     procedure edit_actExecute(Sender: TObject);
     procedure FormCreate(Sender: TObject);
@@ -25,6 +29,7 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure title_nameExecute(Sender: TObject);
     procedure in_gridExecute(Sender: TObject);
+    procedure Calc_fieldExecute(Sender: TObject);
   private
 
     { Private declarations }
@@ -41,6 +46,33 @@ implementation
 {$R *.dfm}
 
 uses moduli_query,v_module_fields_caption;
+
+procedure Tfmmoduli.Calc_fieldExecute(Sender: TObject);
+begin
+  inherited;
+      try
+     fmv_module_fields_caption := Tfmv_module_fields_caption.Create(self);
+     fmv_module_fields_caption.Label1.Caption:=Query1.fieldbyname('name').AsString;
+     fmv_module_fields_caption.Label2.Caption:=q_modules_field.FieldByName('field_name').AsString;
+     fmv_module_fields_caption.id_module_fields:=q_modules_field.FieldByName('id').AsInteger;
+     fmv_module_fields_caption.id_modules:=Query1.fieldbyname('id').Asinteger;
+     fmv_module_fields_caption.ComboBox1.ItemIndex:=0;
+     fmv_module_fields_caption.RG.ItemIndex:=0;
+     fmv_module_fields_caption.ComboBox1.Enabled:=false;
+     fmv_module_fields_caption.ComboBox2.ItemIndex:=0;
+     fmv_module_fields_caption.calc:=1;
+     fmv_module_fields_caption.Showmodal;
+    finally
+     if fmv_module_fields_caption.zapis=1 then begin
+      q_modules_field.close;
+      q_modules_field.open;
+      q_modules_field.last;
+     end;
+      if assigned(fmv_module_fields_caption)  then
+      freeandnil(fmv_module_fields_caption);
+    end;
+
+end;
 
 procedure Tfmmoduli.edit_actExecute(Sender: TObject);
 var  fmmoduli_query:Tfmmoduli_query;
@@ -96,13 +128,28 @@ end;
 
 procedure Tfmmoduli.in_gridExecute(Sender: TObject);
 var q:TMyQuery;
+    i:integer;
 begin
   inherited;
-  if DBGr_module_fields.SelectedCount=0 then
-  DBGr_module_fields.SetRowChecked(true) ;
-
-
+if MessageDlg('Ви дійсно бажаєте заховати/показати колонку у таблиці ?',
+    mtConfirmation, [mbYes, mbNo], 0) = mrYes then begin
+   DBGr_module_fields.SetRowChecked(true) ;
+  try
+   i:=dbgr_module_fields.get_id;
+   q:=TmyQuery.Create(nil);
+   q.Connection:=Fcon;
+   q.sql.Text:='UPDATE module_fields SET show_in_grid = CASE   WHEN show_in_grid = 0 THEN 1 WHEN show_in_grid = 1 THEN 0 END WHERE id IN '+dbgr_module_fields.select_id;
+   q.ExecSQL;
+  finally
+   q.Free;
+   DBGr_module_fields.ClearSelection;
+  end;
+  q_modules_field.Close;
+  q_modules_field.open;
+  q_modules_field.Locate('id',i,[]);
 end;
+end;
+
 
 procedure Tfmmoduli.Query1AfterScroll(DataSet: TDataSet);
 var zap:string;
@@ -118,12 +165,16 @@ var  fmv_module_fields_caption:Tfmv_module_fields_caption;
  begin
   inherited;
     try
-     TRecordUtils.QueryToRecord<TRModuli>(moduli, Query1);
      fmv_module_fields_caption := Tfmv_module_fields_caption.Create(self);
      fmv_module_fields_caption.Label1.Caption:=Query1.fieldbyname('name').AsString;
-     fmv_module_fields_caption.Label1.Caption:=q_modules_field.FieldByName('field_name').AsString;
+     fmv_module_fields_caption.Label2.Caption:=q_modules_field.FieldByName('field_name').AsString;
      fmv_module_fields_caption.id_module_fields:=q_modules_field.FieldByName('id').AsInteger;
      fmv_module_fields_caption.id_modules:=Query1.fieldbyname('id').Asinteger;
+     fmv_module_fields_caption.ComboBox1.ItemIndex:=0;
+     fmv_module_fields_caption.RG.ItemIndex:=-1;
+     fmv_module_fields_caption.RG.Enabled:=false;
+     fmv_module_fields_caption.ComboBox2.Enabled:=false;
+     fmv_module_fields_caption.calc:=0;
      fmv_module_fields_caption.Showmodal;
     finally
       if assigned(fmv_module_fields_caption)  then

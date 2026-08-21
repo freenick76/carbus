@@ -103,9 +103,10 @@ uses
   function proverka_prav(alias:TMYConnection;pole:string;id_user,id:integer;priznak:integer=0):boolean;
   function d_s(d:tdatetime):string;
   procedure open_q(q:TMYQuery;zn:string;id1:integer=0);
-  procedure column_grid(grid:tmydbgrid;name_form,tab:string;alias:TMYConnection;id_user:integer);
+  procedure column_grid(grid: TMyDBGrid; name_form, tab: string;  alias: TMyConnection; id_user: Integer);
   procedure insert_form(alias:TMYconnection;n_f,n_g,n_c,n_t:string;id_user,rozmir,misce,font_size:integer);
-  procedure vid_grid(grid:tmydbgrid;name_form,tab:string;alias:TMYConnection;id_user:integer);
+  function FindGridColumn(AGrid: TMyDBGrid; const AFieldName: string): TColumn;
+  procedure vid_grid(  grid: TMyDBGrid; name_form, tab: string;alias: TMyConnection;  id_user: Integer);
   procedure ed_zap(alias:TMYconnection;tab,pole: string;znach:string;id:integer;flag_uniq:integer =0;show_mes:integer=0);overload;//0 uniq; 0 show_mes -yes
   procedure ed_zap(alias:TMYconnection;tab,pole: string;znach:integer;id:integer;flag_uniq:integer =0;show_mes:integer=0);overload;
   procedure ed_zap(alias:TMYconnection;tab,pole: string;znach:double;id:integer;flag_uniq:integer =0;show_mes:integer=0);overload;
@@ -1029,9 +1030,23 @@ begin
  freeandnil(q);
 end;
 
+function FindGridColumn(AGrid: TMyDBGrid;
+  const AFieldName: string): TColumn;
+var
+  I: Integer;
+begin
+  Result := nil;
+
+  for I := 0 to AGrid.Columns.Count - 1 do
+    if SameText(AGrid.Columns[I].FieldName, AFieldName) then
+    begin
+      Result := AGrid.Columns[I];
+      Exit;
+    end;
+end;
 
 
-procedure column_grid(grid:tmydbgrid;name_form,tab:string;alias:TMYConnection;id_user:integer);
+{procedure column_grid(grid:tmydbgrid;name_form,tab:string;alias:TMYConnection;id_user:integer);
 var o_i,id,i,rozmir,misce:integer;
      q:TMYquery;
      n_c:string;
@@ -1059,9 +1074,94 @@ begin
     end;
   q.close;
   freeandnil(q);
+end;}
+
+procedure column_grid(grid: TMyDBGrid; name_form, tab: string;
+  alias: TMyConnection; id_user: Integer);
+var
+  q: TMyQuery;
+  C: TColumn;
+begin
+  q := TMyQuery.Create(nil);
+  try
+    q.Connection := alias;
+
+    q.SQL.Text :=
+      'select * from ' + tab +
+      ' where id_user=:0 ' +
+      'and nazva_formi=:1 ' +
+      'and p_del=0 ' +
+      'and nazva_grid=:2 ' +
+      'order by misce';
+
+    q.Params[0].AsInteger := id_user;
+    q.Params[1].AsString := name_form;
+    q.Params[2].AsString := grid.Name;
+    q.Open;
+
+    while not q.Eof do
+    begin
+      C := FindGridColumn(
+        grid,
+        q.FieldByName('nazva_column').AsString
+      );
+
+      // Такая колонка сейчас реально существует в grid
+      if C <> nil then
+      begin
+{        if Trim(q.FieldByName('title').AsString) <> '' then
+          C.Title.Caption := q.FieldByName('title').AsString;   }
+
+        C.Width := q.FieldByName('rozmir').AsInteger;
+
+        // сохранённая позиция
+        if q.FieldByName('misce').AsInteger < grid.Columns.Count then
+          C.Index := q.FieldByName('misce').AsInteger;
+      end;
+
+      if q.FieldByName('font_size').AsInteger <> 0 then
+        grid.Font.Size := q.FieldByName('font_size').AsInteger;
+
+      q.Next;
+    end;
+    if q.IsEmpty then
+   begin
+if q.IsEmpty then
+begin
+  for var i := 0 to grid.Columns.Count - 1 do
+  begin
+    if not Assigned(grid.Columns[i].Field) then
+      Continue;
+
+    case grid.Columns[i].Field.DataType of
+
+      ftString, ftWideString:
+        grid.Columns[i].Width :=150;
+
+      ftInteger, ftSmallint, ftWord,
+      ftByte, ftShortint, ftLongWord, ftLargeint:
+        grid.Columns[i].Width := 40;
+
+      ftDate:
+        grid.Columns[i].Width := 80;
+
+      ftDateTime:
+        grid.Columns[i].Width := 120;
+    end;
+  end;
+
+  Exit;
 end;
 
-procedure vid_grid(grid:tmydbgrid;name_form,tab:string;alias:TMYConnection;id_user:integer);
+  Exit;
+end;
+
+  finally
+    q.Free;
+  end;
+end;
+
+{procedure vid_grid(grid:tmydbgrid;name_form,tab:string;alias:TMYConnection;id_user:integer);
 var id,i,i1,rozmir,misce:integer;
     q:TMYquery;
      title,n_c:string;
@@ -1100,7 +1200,115 @@ begin
  end;
  q.close;
  freeandnil(q);
+end;}
+
+procedure vid_grid(
+  grid: TMyDBGrid;
+  name_form, tab: string;
+  alias: TMyConnection;
+  id_user: Integer);
+var
+  i: Integer;
+  q: TMyQuery;
+  n_c, title: string;
+  rozmir, misce, font_size: Integer;
+begin
+  q := TMyQuery.Create(nil);
+  try
+    q.Connection := alias;
+
+    q.SQL.Text :=
+      'select * from ' + tab +
+      ' where id_user=:0 ' +
+      'and nazva_formi=:1 ' +
+      'and nazva_grid=:2 ' +
+      'and p_del=0';
+
+    q.Params[0].AsInteger := id_user;
+    q.Params[1].AsString := name_form;
+    q.Params[2].AsString := grid.Name;
+    q.Open;
+
+    font_size := grid.Font.Size;
+
+    for i := 0 to grid.Columns.Count - 1 do
+    begin
+      n_c := grid.Columns[i].FieldName;
+
+      if n_c = '' then
+        Continue;
+
+      rozmir := grid.Columns[i].Width;
+      misce := grid.Columns[i].Index;
+      title :='';
+      //grid.Columns[i].Title.Caption;
+
+      if q.Locate('nazva_column', n_c, []) then
+      begin
+        if q.FieldByName('misce').AsInteger <> misce then
+          ed_zap(
+            alias,
+            tab,
+            'misce',
+            misce,
+            q.FieldByName('id').AsInteger,
+            1,
+            1
+          );
+
+        if q.FieldByName('rozmir').AsInteger <> rozmir then
+          ed_zap(
+            alias,
+            tab,
+            'rozmir',
+            rozmir,
+            q.FieldByName('id').AsInteger,
+            1,
+            1
+          );
+
+{        if q.FieldByName('title').AsString <> title then
+          ed_zap(
+            alias,
+            tab,
+            'title',
+            title,
+            q.FieldByName('id').AsInteger,
+            1,
+            1
+          );       }
+
+        if q.FieldByName('font_size').AsInteger <> font_size then
+          ed_zap(
+            alias,
+            tab,
+            'font_size',
+            font_size,
+            q.FieldByName('id').AsInteger,
+            1
+          );
+      end
+      else
+      begin
+        insert_form(
+          alias,
+          name_form,
+          grid.Name,
+          n_c,
+          title,
+          id_user,
+          rozmir,
+          misce,
+          font_size
+        );
+      end;
+    end;
+
+  finally
+    q.Free;
+  end;
 end;
+
 
 procedure ed_zap(alias:TMYconnection;tab,pole: string;znach:string;id:integer;flag_uniq:integer =0;show_mes:integer=0);overload;
 var

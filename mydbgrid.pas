@@ -20,6 +20,8 @@ type
     FTitleDragging: Boolean;
     function GetRowID: Integer;
     function readselectedIds:string;
+    function list_to_zap(l:TArray<Integer>):string;
+    function read_id:integer;
   protected
     procedure CellClick(Column: TColumn); override;
     procedure DrawColumnCell(const Rect: TRect; DataCol: Integer;
@@ -33,6 +35,7 @@ type
     X, Y: Integer); override;
 
    procedure TitleClick(Column: TColumn); override;
+
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -51,6 +54,7 @@ type
     property OnCheckChange: TCheckChangeEvent read FOnCheckChange write FOnCheckChange;
     property SelectedIDs: TArray<Integer> read GetSelectedIDs;
     property select_id: string read readselectedIds;
+    property get_id: integer read read_id;
   end;
 
 procedure Register;
@@ -78,9 +82,26 @@ begin
   inherited;
 end;
 
+ function TMyDBGrid.list_to_zap(l:TArray<Integer>):string;
+ var s:string;
+     i: integer;
+ begin
+  s:='(';
+ for  I:=0 to length(l)-1 do
+   s:=s+inttostr(l[i])+',' ;
+   delete(s,length(s),1);
+   s:=s+')';
+   result:=s;
+ end;
+
+   function TMyDBGrid.read_id:integer;
+   begin
+     result:=self.DataSource.DataSet.FieldByName(FId_name).AsInteger;
+   end;
+
   function TMyDBGrid.readselectedIds:string;
   begin
-  //  result:=list_p(
+    result:=list_to_zap(SelectedIDs);
   end;
 procedure TMyDBGrid.MouseDown(Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);

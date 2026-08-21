@@ -12,6 +12,7 @@ object fmbase_class: Tfmbase_class
   Font.Height = -12
   Font.Name = 'Segoe UI'
   Font.Style = []
+  KeyPreview = True
   Menu = MainMenu1
   ShowHint = True
   WindowState = wsMaximized
@@ -29,8 +30,6 @@ object fmbase_class: Tfmbase_class
     ActivePage = TabSheet1
     Align = alClient
     TabOrder = 0
-    ExplicitWidth = 1085
-    ExplicitHeight = 467
     object TabSheet1: TTabSheet
       Caption = 'TabSheet1'
     end
@@ -42,7 +41,6 @@ object fmbase_class: Tfmbase_class
     Height = 41
     Align = alTop
     TabOrder = 1
-    ExplicitWidth = 1085
     object ToolBar1: TToolBar
       Left = 0
       Top = 0
@@ -88,8 +86,6 @@ object fmbase_class: Tfmbase_class
     Height = 65
     Align = alBottom
     TabOrder = 2
-    ExplicitTop = 508
-    ExplicitWidth = 1085
     object StatusBar1: TStatusBar
       Left = 1
       Top = 45
@@ -102,7 +98,6 @@ object fmbase_class: Tfmbase_class
         item
           Width = 200
         end>
-      ExplicitWidth = 1083
     end
   end
   object Panel3: TPanel
@@ -112,8 +107,6 @@ object fmbase_class: Tfmbase_class
     Height = 475
     Align = alClient
     TabOrder = 3
-    ExplicitWidth = 1085
-    ExplicitHeight = 467
     object Panel4: TPanel
       Left = 1
       Top = 1
@@ -122,7 +115,6 @@ object fmbase_class: Tfmbase_class
       Align = alLeft
       Caption = 'Panel4'
       TabOrder = 1
-      ExplicitHeight = 465
     end
     object Panel5: TPanel
       Left = 2
@@ -132,8 +124,6 @@ object fmbase_class: Tfmbase_class
       Align = alClient
       Caption = 'Panel5'
       TabOrder = 0
-      ExplicitWidth = 1082
-      ExplicitHeight = 465
       object PgC: TPageControl
         Left = 1
         Top = 1
@@ -142,8 +132,6 @@ object fmbase_class: Tfmbase_class
         ActivePage = TabSheet2
         Align = alClient
         TabOrder = 0
-        ExplicitWidth = 1080
-        ExplicitHeight = 463
         object TabSheet2: TTabSheet
           object DBGrid1: TMyDBGrid
             Left = 0

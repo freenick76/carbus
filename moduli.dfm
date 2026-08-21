@@ -5,7 +5,7 @@ inherited fmmoduli: Tfmmoduli
   TextHeight = 15
   inherited PC: TPageControl
     Height = 303
-    ExplicitHeight = 303
+    ExplicitHeight = 295
     inherited TabSheet1: TTabSheet
       ExplicitHeight = 273
     end
@@ -17,8 +17,8 @@ inherited fmmoduli: Tfmmoduli
     Top = 344
     Height = 237
     StyleElements = [seFont, seClient, seBorder]
-    ExplicitTop = 344
-    ExplicitWidth = 1087
+    ExplicitTop = 336
+    ExplicitWidth = 1085
     ExplicitHeight = 237
     inherited StatusBar1: TStatusBar
       Top = 217
@@ -43,19 +43,19 @@ inherited fmmoduli: Tfmmoduli
   inherited Panel3: TPanel
     Height = 303
     StyleElements = [seFont, seClient, seBorder]
-    ExplicitHeight = 303
+    ExplicitHeight = 295
     inherited Panel4: TPanel
       Height = 301
       StyleElements = [seFont, seClient, seBorder]
-      ExplicitHeight = 301
+      ExplicitHeight = 293
     end
     inherited Panel5: TPanel
       Height = 301
       StyleElements = [seFont, seClient, seBorder]
-      ExplicitHeight = 301
+      ExplicitHeight = 293
       inherited PgC: TPageControl
         Height = 299
-        ExplicitHeight = 299
+        ExplicitHeight = 291
         inherited TabSheet2: TTabSheet
           ExplicitHeight = 269
           inherited DBGrid1: TMyDBGrid
@@ -80,6 +80,10 @@ inherited fmmoduli: Tfmmoduli
     object in_grid: TAction
       Caption = #1042#1110#1076#1086#1073#1088#1072#1078#1072#1090#1080'/'#1053#1077' '#1074#1110#1076#1086#1073#1088#1072#1078#1072#1090#1080
       OnExecute = in_gridExecute
+    end
+    object Calc_field: TAction
+      Caption = 'Calc field'
+      OnExecute = Calc_fieldExecute
     end
   end
   inherited Query1: TMyQuery
@@ -107,5 +111,14 @@ inherited fmmoduli: Tfmmoduli
   object PopupMenu2: TPopupMenu
     Left = 704
     Top = 424
+    object N10: TMenuItem
+      Action = title_name
+    end
+    object N11: TMenuItem
+      Action = in_grid
+    end
+    object Calcfield1: TMenuItem
+      Action = Calc_field
+    end
   end
 end

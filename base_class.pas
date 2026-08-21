@@ -223,7 +223,8 @@ end;
 procedure Tfmbase_class.FormKeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 begin
-    if key=vk_escape then  Tfmbase_class(sender).Close;
+    if key=vk_escape then  //Tfmbase_class(sender).
+    Close;
 end;
 
 procedure Tfmbase_class.FormShow(Sender: TObject);
