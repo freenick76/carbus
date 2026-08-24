@@ -381,6 +381,7 @@ try
      _block_system:=perevirka_perelimit;
       perevirka_proved(user.user_property,block_proved);
       fmvidpravki_l := Tfmvidpravki.Create(self,sprav,zap,fmdbmodul.MyCon);
+      build_grid(fmvidpravki_l.Query1,fmvidpravki_l.DBGrid1,fmdbmodul.MyCon,2);
       if (block_=1) or (block_proved=1) or (_block_system=1) then fmvidpravki_l.insert_act.Enabled:=false;
         fmvidpravki_l.statusbar1.Panels[0].Text:=StatusBar1.Panels[0].Text;
         fmvidpravki_l.statusbar1.Panels[1].Text:=StatusBar1.Panels[1].Text;

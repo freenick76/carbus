@@ -16,6 +16,7 @@ type
     id: Integer;
     field_name: string;
     field_type: TFieldType;
+    field_kind:TFieldKind;
     show_in_grid: Boolean;
     caption: string;
   end;
@@ -151,6 +152,7 @@ begin
       '  a.id, ' +
       '  a.field_name, ' +
       '  a.field_type, ' +
+      '  a.field_kind, ' +
       '  a.show_in_grid, ' +
       '  coalesce(l1.caption, l2.caption, a.field_name) as caption ' +
       'from module_fields a ' +
@@ -190,6 +192,7 @@ begin
       R.caption :=
         Q.FieldByName('caption').AsString;
 
+      R.field_kind:=TFieldKind(Q.FieldByName('field_kind').AsInteger);
       FFields.Add(R);
 
       Q.Next;
@@ -313,6 +316,7 @@ end;
     Exit;
 
   F.FieldName := AInfo.field_name;
+  F.FieldKind := AInfo.field_kind;
   F.Name := AQuery.Name + '_' + AInfo.field_name;
   F.DataSet := AQuery;
 end;

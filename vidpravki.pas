@@ -80,13 +80,14 @@ type
     proved_act: TAction;
     mash_act: TAction;
     filtr_act: TAction;
-    procedure Query1CalcFields(DataSet: TDataSet);
     procedure Query1AfterScroll(DataSet: TDataSet);
     procedure insert_actExecute(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure FormCreate(Sender: TObject);
+    procedure Query1CalcFields(DataSet: TDataSet);
   private
   function prov_otkr(var nom:integer):integer;
+  procedure set_calc(DataSet: TDataSet);
     { Private declarations }
   public
   type_vidpravki:TRTypeVidpravki;  { Public declarations }
@@ -231,39 +232,47 @@ if query1.FieldByName('vipl').AsInteger=1 then begin
 
 end;
 
-procedure Tfmvidpravki.Query1CalcFields(DataSet: TDataSet);
+ procedure Tfmvidpravki.Query1CalcFields(DataSet: TDataSet);
 begin
   inherited;
-{if query1borg.AsFloat>0 then
-   query1.FieldByName('dni').asinteger:=trunc(query1.fieldbyname('data').asfloat)+trunc(query1.fieldbyname('vidterm').asfloat)-trunc(date())
-  else
-   query1.FieldByName('dni').asinteger:=0;
-   if query1proved.AsInteger=0 then query1status.AsString:='Не проведенний' else  query1status.AsString:='Проведенний'   ;
-   if query1zibr.asinteger=1 then query1zibr1.AsString:='Зібрано' else query1zibr1.AsString:='';
-  if query1pomis.AsInteger=1 then query1pomis1.AsString:='По місцю'  else   query1pomis1.AsString:='' ;
- { if _kurs=0 then query1dolar.asfloat:=0 else
-  query1dolar.asfloat:=okrug((query1summa.asfloat+query1zavd.asfloat)/_kurs,2);  }
- { if (query1dano_borg.AsInteger=1) then begin
-   if query1pidtv_borg.AsInteger=1 then query1pidtv_borgu.AsString:='Надання у борг підтверджено'
-    else  query1pidtv_borgu.AsString:='Надання у борг не підтверджено' ;
-  end  else  query1pidtv_borgu.AsString :=''  ;
-  if query1dosilka.AsInteger=1 then   query1pidtv_povern.AsString:='Досилання' else
-   if query1zamina.AsInteger=1 then   query1pidtv_povern.AsString:='Заміна' else
-   if (query1povern.AsInteger=1) then begin
-   if query1stan_povern.AsInteger=1 then query1pidtv_povern.AsString:='Повернення підтверджено'
-    else  query1pidtv_povern.AsString:='Повернення не підтверджено' ;
-  end  else  query1pidtv_povern.AsString :=''  ;
-   if  ( query1vidpravka.asinteger=1 )then query1sv_vidpravka.asstring:='Відправлено '+datetostr(query1data_vidpravki.asdatetime) else
-    query1sv_vidpravka.asstring:='Не відправлено! ' ;
-   if (query1povern.AsInteger=0) then query1p_naloj.AsString:='' else
-   if query1nalojka.AsCurrency<=_min_shef then  query1p_naloj.AsString:='Не потрібно підверджувати наложку' else
-   if query1pidtv_nalojki.AsInteger=0 then query1p_naloj.AsString:='Наложка не підверджена'  else
-   query1p_naloj.asstring:='Наложка підверджена з '+datetostr(query1data_naloj.AsDateTime);
-   if (query1pr_zayavki.AsInteger=1) and ((query1data.asdatetime-query1data_zayavki.asdatetime)>=2 ) and (query1zayavka.AsInteger=0)
-    then query1pr_zayavka.AsString:='+'  else   query1pr_zayavka.AsString:='';
-   if query1pidtv_povern_ker.AsInteger=1 then query1pog_p_k.AsString:='Погоджено керівником'
-    else  query1pog_p_k.AsString:='' ;
-   if query1avto_skald.AsInteger=0 then query1avto_sklad_calc.AsString:='З машини' else query1avto_sklad_calc.AsString:='Зі складу';}
+set_calc(dataset);
 end;
 
+procedure  Tfmvidpravki.set_calc(DataSet: TDataSet);
+ begin
+   if dataset.FieldByName('borg').AsFloat>0 then
+   dataset.FieldByName('dni').asinteger:=trunc(dataset.fieldbyname('data').asfloat)+trunc(dataset.fieldbyname('vidterm').asfloat)-trunc(date())
+  else
+   dataset.FieldByName('dni').asinteger:=0;
+   if dataset.FieldByName('proved').AsInteger=0 then dataset.FieldByName('status').AsString:='Не проведенний' else  dataset.FieldByName('status').AsString:='Проведенний'   ;
+   if dataset.fieldbyname('zibr').asinteger=1 then dataset.FieldByName('zibr_s').AsString:='Зібрано' else dataset.FieldByName('zibr_s').AsString:='';
+   if dataset.FieldByName('pomis').AsInteger=1 then dataset.FieldByName('pomis_status').AsString:='По місцю'
+   else   dataset.FieldByName('pomis_status').AsString:='' ;
+   if (dataset.FieldByName('dano_borg').AsInteger=1) then begin
+     if dataset.FieldByName('pidtv_borg').AsInteger=1 then dataset.FieldByName('pidtv_borgu').AsString:='Надання у борг підтверджено'
+        else  dataset.FieldByName('pidtv_borgu').AsString:='Надання у борг не підтверджено' ;
+   end  else  dataset.FieldByName('pidtv_borgu').AsString :=''  ;
+   if dataset.FieldByName('dosilka').AsInteger=1 then   dataset.FieldByName('satus_doc').AsString:='Досилання' else
+    if dataset.FieldByName('zamina').AsInteger=1 then   dataset.FieldByName('status_doc').AsString:='Заміна' else
+    if (dataset.fieldbyname('povern').AsInteger=1) then begin
+        if dataset.FieldByName('stan_povern').AsInteger=1
+        then dataset.FieldByName('status_doc').AsString:='Повернення підтверджено'
+        else  dataset.FieldByName('status_doc').AsString:='Повернення не підтверджено' ;
+    end  else  dataset.FieldByName('status_doc').AsString :=''  ;
+   if  ( dataset.FieldByName('vidpravka').asinteger=1 )then dataset.FieldByName('status_vidpravki').asstring:='Відправлено '+datetostr(dataset.fieldbyname('data_vidpravki').asdatetime) else
+   dataset.FieldByName('status_vidpravki').asstring:='Не відправлено! ' ;
+   if (dataset.FieldByName('povern').AsInteger=0) then dataset.FieldByName('p_naloj').AsString:='' else
+      if dataset.FieldByName('nalojka').AsCurrency<=_min_shef then
+      dataset.FieldByName('p_naloj').AsString:='Не потрібно підверджувати наложку'
+      else
+        if dataset.FieldByName('pidtv_nalojki').AsInteger=0 then dataset.FieldByName('p_naloj').AsString:='Наложка не підверджена'
+        else
+        dataset.FieldByName('p_naloj').asstring:='Наложка підверджена з '+datetostr(dataset.FieldByName('data_naloj').AsDateTime);
+    if (dataset.FieldByName('pr_zayavki').AsInteger=1) and ((dataset.FieldByName('data').asdatetime-dataset.FieldByName('data_zayavki').asdatetime)>=2 ) and (dataset.FieldByName('zayavka').AsInteger=0)
+    then dataset.FieldByName('pr_zayavka').AsString:='+'  else   dataset.FieldByName('pr_zayavka').AsString:='';
+   if dataset.FieldByName('pidtv_povern_ker').AsInteger=1 then dataset.FieldByName('pog_p_k').AsString:='Погоджено керівником'
+    else  dataset.FieldByName('pog_p_k').AsString:='' ;
+   if dataset.FieldByName('avto_skald').AsInteger=0 then dataset.FieldByName('avto_sklad_calc').AsString:='З машини' else dataset.FieldByName('avto_sklad_calc').AsString:='Зі складу';
+
+ end;
 end.

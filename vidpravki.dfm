@@ -3,8 +3,6 @@ inherited fmvidpravki: Tfmvidpravki
   ClientHeight = 724
   ClientWidth = 1096
   StyleElements = [seFont, seClient, seBorder]
-  ExplicitLeft = 3
-  ExplicitTop = 3
   ExplicitWidth = 1112
   ExplicitHeight = 788
   TextHeight = 15
@@ -142,7 +140,7 @@ inherited fmvidpravki: Tfmvidpravki
       Width = 47
       Height = 15
       AutoSize = True
-      DataField = 'zibr1'
+      DataField = 'zibr_s'
       DataSource = DataSource1
     end
     object DBText28: TDBText [12]
@@ -169,7 +167,7 @@ inherited fmvidpravki: Tfmvidpravki
       Width = 47
       Height = 15
       AutoSize = True
-      DataField = 'pidtv_povern'
+      DataField = 'status_doc'
       DataSource = DataSource1
     end
     object DBText31: TDBText [15]
@@ -392,7 +390,7 @@ inherited fmvidpravki: Tfmvidpravki
       Width = 41
       Height = 15
       AutoSize = True
-      DataField = 'pomis1'
+      DataField = 'pomis_status'
       DataSource = DataSource1
     end
     object DBText5: TDBText [13]
@@ -574,7 +572,7 @@ inherited fmvidpravki: Tfmvidpravki
       Width = 47
       Height = 15
       AutoSize = True
-      DataField = 'sv_vidpravka'
+      DataField = 'status_vidpravki'
       DataSource = DataSource1
     end
     object DBText25: TDBText [34]
@@ -1287,6 +1285,6 @@ inherited fmvidpravki: Tfmvidpravki
       'select * from vidpravki where id=1')
     AfterScroll = Query1AfterScroll
     OnCalcFields = Query1CalcFields
-    Left = 128
+    Left = 120
   end
 end
